@@ -14,12 +14,12 @@
   const MAX_TIMED_MS = 15000; // oltre: distrazione, il tempo non si registra
 
   const DEFAULTS = {
-    clef: 'treble', range: 'staff', ledgers: 2, adaptive: true, limit: 20,
+    clef: 'treble', range: 'staff', ledgers: 2, adaptive: true, limit: 20, debugVoice: false,
     timer: 0, // secondi per nota, 0 = senza timer
   };
   const ALLOWED = {
     clef: ['treble', 'bass', 'both'],
-    range: ['staff', 'both', 'ledger'], ledgers: [1, 2, 3, 4], adaptive: [true, false],
+    range: ['staff', 'both', 'ledger'], ledgers: [1, 2, 3, 4], adaptive: [true, false], debugVoice: [true, false],
     limit: [0, 10, 20, 50], // note giuste per sessione, 0 = senza limite
   };
 

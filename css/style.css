@@ -68,6 +68,10 @@ progress { flex: 1; min-width: 0; height: 8px; accent-color: var(--accent); }
 #voice-status { margin-top: .5rem; }
 .voice-box #voice { width: 100%; justify-content: center; }
 .voice-box .hint { margin-top: .35rem; }
+#voice-debug { padding: .5rem .75rem; border: 1px dashed var(--rule); border-radius: 8px; font-size: .875rem; font-variant-numeric: tabular-nums; }
+#voice-live { color: var(--muted); min-height: 1.3em; }
+#voice-heard { margin: .25rem 0 0; padding-left: 1.25rem; }
+#voice-heard li { border: 0; padding: .1rem 0; display: list-item; }
 #voice-status:empty { display: none; }
 #voice-status.error { color: var(--bad-text); }
 

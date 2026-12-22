@@ -429,6 +429,29 @@ if (location.protocol !== 'file:') {
     await until(() => $('voice-status').textContent.startsWith('Il riconoscimento vocale si è interrotto'), 'errore audio', 3000);
     win.AudioContext = Real;
   });
+  test('UI: diagnostica della voce', async () => {
+    await fresh(false);
+    eq($('voice-debug').hidden, true);
+    doc.querySelector('input[name=debugVoice]').click();
+    eq([$('voice-debug').hidden, win.NT.app.settings.debugVoice], [false, true]);
+    const fake = fakeVoice(); $('voice').click(); await listening();
+    fake.emit('result', { text: 'do' });
+    eq($('voice-heard').textContent, '«do» → ignorata: nessuna nota in attesa');
+    $('start').click();
+    const right = voice.WORDS[now().note.step], other = (now().note.step + 1) % 7;
+    fake.emit('partialresult', { partial: 'la' });
+    eq($('voice-live').textContent, 'Sta sentendo: «la»');
+    fake.emit('result', { text: '' });
+    eq($('voice-heard').firstChild.textContent, '«» → scartata dal motore (aveva ipotizzato «la»)');
+    fake.emit('result', { text: '[unk]' });
+    eq($('voice-heard').firstChild.textContent, '«[unk]» → non è una nota'); eq($('voice-live').textContent, '');
+    fake.emit('result', { text: voice.WORDS[other] });
+    ok($('voice-heard').firstChild.textContent.includes(`${NT.NAMES[other]} ✕ attesa ${NT.NAMES[now().note.step]}`), $('voice-heard').firstChild.textContent);
+    await wait(2600);
+    for (let i = 0; i < voice.STABLE; i++) fake.emit('partialresult', { partial: voice.WORDS[now().note.step] });
+    ok($('voice-heard').firstChild.textContent.endsWith(`(provvisoria) → ${NT.NAMES[now().note.step]} ✓`), $('voice-heard').firstChild.textContent);
+    $('voice').click();
+  });
   test('UI: voce annullata durante il caricamento', async () => {
     await fresh();
     const fake = fakeVoice();
@@ -453,6 +476,24 @@ if (location.protocol !== 'file:') {
       await fresh();
       const ctx = new AudioContext(), mic = ctx.createMediaStreamDestination();
       win.navigator.mediaDevices.getUserMedia = async () => mic.stream;
+      doc.querySelector('input[name=debugVoice]').click(); // registro di ciò che sente, utile se fallisce
+      // Registro grezzo degli eventi del motore (ripetizioni compresse), riportato se il test fallisce.
+      const raw = [];
+      await new Promise((r) => { const el = doc.createElement('script'); el.src = 'vendor/vosk/vosk.js'; el.onload = r; doc.head.append(el); });
+      const Base = win.Vosk.Model;
+      win.Vosk.Model = class extends Base {
+        get KaldiRecognizer() {
+          const K = super.KaldiRecognizer;
+          return class extends K {
+            constructor(...args) {
+              super(...args);
+              const add = (x) => { const l = raw.at(-1); if (l && l[0] === x) l[1]++; else raw.push([x, 1]); };
+              this.on('partialresult', (m) => add(`p:${m.result.partial}`));
+              this.on('result', (m) => add(`F:${m.result.text}`));
+            }
+          };
+        }
+      };
       $('voice').click();
       await until(() => $('voice-status').textContent.startsWith('In ascolto'), 'caricamento del modello', 45000);
       for (let i = 1; i <= 3; i++) {
@@ -465,7 +506,7 @@ if (location.protocol !== 'file:') {
           src.buffer = buffer; src.connect(mic); src.start();
           await until(() => now().n === i, '', 4000).catch(() => {});
         }
-        eq(now().n, i, 'risposte a voce');
+        eq(now().n, i, `risposte a voce (nota ${voice.WORDS[now().note.step]}; sentito: ${[...$('voice-heard').children].map((li) => li.textContent).join(' | ') || 'nulla'}; ${$('voice-live').textContent}; eventi: ${raw.slice(-14).map(([x, n]) => (n > 1 ? `${x}×${n}` : x)).join(' ')})`);
         eq(now().ok, i, 'note giuste');
       }
       $('voice').click();

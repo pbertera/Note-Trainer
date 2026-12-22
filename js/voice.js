@@ -60,7 +60,7 @@
   }
 
   /* options: getContext() -> { expected, accepting }, onResult({ step }),
-     onState('off' | 'loading' | 'listening', errore|null) */
+     onHeard({ text, final, result, accepting, guess }) facoltativo, per la diagnostica, onState('off' | 'loading' | 'listening', errore|null) */
   function createVoice(options) {
     let state = 'off', session = null;
     const set = (s, error = null) => { state = s; options.onState(s, error); };
@@ -103,12 +103,16 @@
         if (s.ctx.state !== 'running') throw new Error(`audio ${s.ctx.state}`);
         s.recognizer = new model.KaldiRecognizer(s.ctx.sampleRate, GRAMMAR);
         const parser = createParser();
-        let id = 0;
+        let id = 0, guess = ''; // guess: ultima ipotesi non vuota della frase in corso
         const handle = (text, final) => {
           if (session !== s) return;
           const c = options.getContext();
           const r = parser.parse({ id, text, final }, c.expected, c.accepting);
           if (final) id++;
+          // Una frase definitiva vuota dopo un'ipotesi significa che il motore l'ha scartata.
+          if (options.onHeard && (text || (final && guess))) options.onHeard({ text, final, result: r, accepting: c.accepting, guess });
+          if (text) guess = text;
+          if (final) guess = '';
           if (r) options.onResult(r);
         };
         s.recognizer.on('partialresult', (m) => handle(m.result.partial, false));

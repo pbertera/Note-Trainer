@@ -18,6 +18,17 @@
     loading: 'Preparo la voce. La prima volta scarico circa 50 MB…',
     listening: 'In ascolto: di’ il nome della nota',
     notHeard: 'Non ho riconosciuto una nota, riprova',
+    debug: {
+      live: (text) => `Sta sentendo: «${text}»`,
+      partial: ' (provvisoria)',
+      right: (n) => `${n} ✓`,
+      wrong: (n, expected) => `${n} ✕ attesa ${expected}`,
+      notNote: 'non è una nota',
+      dropped: (guess) => `scartata dal motore (aveva ipotizzato «${guess}»)`,
+      ignoredIdle: 'ignorata: nessuna nota in attesa',
+      ignoredAnswered: 'ignorata: risposta già data',
+      ignoredUsed: 'ignorata: parole già usate per la nota precedente',
+    },
     err: {
       address: 'Per usare la voce apri l’app da http://localhost o da un indirizzo HTTPS.',
       denied: 'Microfono bloccato. Consenti l’accesso nelle impostazioni del sito e riprova.',

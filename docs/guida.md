@@ -77,6 +77,12 @@ Come vengono giudicate e scelte le note è spiegato in [algoritmo.md](algoritmo.
 - **Il microfono è bloccato:** consenti l'accesso dall'icona accanto all'indirizzo.
 - **Non si carica:** il primo uso richiede una connessione e spazio libero sufficiente. Le
   finestre anonime potrebbero non concedere lo spazio necessario.
+- **Per capire cosa succede:** attiva «Mostra cosa sente il riconoscimento», sotto «Rispondi a voce».
+  Vedi l'ipotesi del motore mentre parli e, per le ultime 8 frasi, cosa ha sentito e cosa ne ha
+  fatto l'app: nota accettata (giusta o sbagliata, con quella attesa), «non è una nota», frase
+  scartata dal motore (aveva ipotizzato una nota ma poi ha rinunciato) oppure frase ignorata e
+  perché. Se c'è scritto «la» quando hai detto «do», sbaglia il motore; se c'è
+  scritto «do» ma la risposta è stata contata diversamente, il problema è nell'app.
 - **Capisce male:** parla chiaramente, in un ambiente silenzioso. Il motore conosce solo le sette
   note, quindi altre parole possono essere prese per una nota, e una nota capita per un'altra
   conta come errore.

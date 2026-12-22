@@ -25,7 +25,7 @@
 
   const state = {
     note: null, pool: [], phase: 'ready', answer: null, askedAt: 0, answeredAt: 0, timed: true,
-    ok: 0, n: 0, log: [], resumeVoice: false, view: 'practice', voiceError: null, notHeard: false,
+    ok: 0, n: 0, log: [], resumeVoice: false, heard: [], hearing: '', view: 'practice', voiceError: null, notHeard: false,
   };
   let timer = 0; // conto alla rovescia della nota
   let advance = 0; // passaggio alla nota successiva dopo la correzione
@@ -180,6 +180,22 @@
       expected: state.note ? state.note.step : null, // nessuna nota prima di iniziare
       accepting: state.phase === 'ask' && state.view === 'practice',
     }),
+    onHeard(h) {
+      if (!settings.debugVoice) return;
+      const d = t.debug;
+      // Le ipotesi provvisorie non usate cambiano di continuo: si mostra solo l'ultima.
+      if (!h.final && !h.result) { state.hearing = h.text; renderHeard(); return; }
+      state.hearing = '';
+      let outcome;
+      if (h.final && !h.text) outcome = d.dropped(h.guess);
+      else if (!h.result) outcome = h.accepting ? d.ignoredUsed : running() ? d.ignoredAnswered : d.ignoredIdle;
+      else if (h.result.step === null) outcome = d.notNote;
+      else outcome = h.result.step === state.note.step ? d.right(noteName(h.result.step))
+        : d.wrong(noteName(h.result.step), noteName(state.note.step));
+      state.heard.unshift(`«${h.text}»${h.final ? '' : d.partial} → ${outcome}`);
+      state.heard.length = Math.min(state.heard.length, 8);
+      renderHeard();
+    },
     onResult({ step }) {
       if (step === null) { state.notHeard = true; renderVoice(); } else answer(step, true);
     },
@@ -202,6 +218,16 @@
         : state.voiceError ? t.err[state.voiceError] : '';
     $('voice-status').classList.toggle('error', s === 'off' && !!state.voiceError);
     $('voice-privacy').hidden = s === 'off';
+  }
+
+  function renderHeard() {
+    $('voice-debug').hidden = !settings.debugVoice;
+    $('voice-live').textContent = state.hearing ? t.debug.live(state.hearing) : '';
+    $('voice-heard').replaceChildren(...state.heard.map((line) => {
+      const li = document.createElement('li');
+      li.textContent = line;
+      return li;
+    }));
   }
 
   /* ---------- Statistiche ---------- */
@@ -295,6 +321,7 @@
       input.checked = input.type === 'checkbox' ? value : input.value === String(value);
     }
     $('ledgers-field').disabled = settings.range === 'staff';
+    renderHeard();
   }
 
   function show(view) {

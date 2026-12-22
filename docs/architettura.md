@@ -54,6 +54,9 @@ Il motore invia ogni frase più volte, prima provvisoria e poi definitiva. Il pa
 
 La prima regola favorisce leggermente l'utente: è voluto.
 
+Per la diagnostica, `createVoice` accetta `onHeard`, chiamato per ogni testo del motore con la
+decisione presa; l'interfaccia lo mostra se è attiva «Mostra cosa sente il riconoscimento».
+
 `Vosk.createModel` ignora gli errori di caricamento e dopo un download fallito resterebbe in
 attesa per sempre, quindi `voice.js` usa direttamente `Vosk.Model`.
 
@@ -71,6 +74,7 @@ ristretto.
 `tests/tests.js` copre la logica e l'interfaccia; i test dell'interfaccia aprono l'app in un
 iframe e richiedono HTTP. `tests/run.py` avvia un server e un browser, e termina con codice 1 se
 qualcosa fallisce. Quasi tutti i test della voce usano un motore finto. Uno, eseguito solo da
-`run.py`, fa ascoltare al motore vero la voce sintetica in `tests/audio` (creata con eSpeak NG).
+`run.py`, fa ascoltare al motore vero la voce sintetica in `tests/audio` (creata con eSpeak NG, voce `it+m3`: con la voce predefinita un «mi» troppo breve viene a
+volte scartato dal motore).
 Per una voce reale usa `experiments/vosk`, disponibile solo in locale perché esclusa dal
 repository.

@@ -58,6 +58,11 @@
       </button>
       <p id="voice-status" role="status"></p>
       <p id="voice-privacy" class="hint" hidden>L’audio viene elaborato su questo dispositivo e non viene inviato a nessuno.</p>
+      <label class="check"><input type="checkbox" name="debugVoice"><span>Mostra cosa sente il riconoscimento</span></label>
+      <div id="voice-debug" hidden>
+        <p id="voice-live"></p>
+        <ol id="voice-heard" aria-label="Ultime frasi riconosciute"></ol>
+      </div>
     </div>
     <fieldset><legend>Chiave</legend><div class="seg">
       <label><input type="radio" name="clef" value="treble"><span>Sol</span></label>
