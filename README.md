@@ -14,7 +14,11 @@ nessun server applicativo, nessun account, nessuna dipendenza da installare.
 
 L'interfaccia è in italiano e le note si chiamano Do Re Mi Fa Sol La Si.
 
-## Avvio
+**Usala subito:** <https://pbertera.github.io/Note-Trainer/>
+
+Il codice è su <https://github.com/pbertera/Note-Trainer>.
+
+## Avvio in locale
 
 Servi la cartella in locale:
 
@@ -24,9 +28,15 @@ python3 -m http.server 8000
 
 Poi apri <http://localhost:8000>. Funziona anche il doppio clic su `index.html`, ma senza voce.
 
-**Dal telefono** pubblica la cartella su un hosting statico HTTPS, per esempio GitHub Pages: non
-c'è nulla da compilare. Senza HTTPS il browser del telefono blocca il microfono, mentre il resto
-funziona.
+## Pubblicazione
+
+L'app è pubblicata con GitHub Pages dal ramo `main`, cartella principale, senza nessuna
+compilazione: ogni `git push` aggiorna il sito in uno o due minuti. Il file `.nojekyll` fa servire i
+file così come sono.
+
+GitHub Pages usa HTTPS, quindi la voce funziona anche dal telefono. Le statistiche restano nel
+browser di ogni dispositivo e sono separate per indirizzo: quelle raccolte su `localhost` non
+compaiono sul sito pubblicato.
 
 ## Container con Podman
 
@@ -66,7 +76,8 @@ non dipende dal riconoscimento vocale del browser. **L'audio non lascia mai il d
 - Il motore conosce solo le sette note, quindi può scambiare altre parole per una nota (per
   esempio «no» per «do»).
 
-Per misurare quanto ti capisce, usa la [pagina di prova della voce](experiments/vosk/README.md).
+La cartella `experiments/vosk` contiene una pagina di prova che misura quanto il motore ti capisce.
+È esclusa dal repository (`.gitignore`), quindi è disponibile solo in locale.
 
 ## Test
 

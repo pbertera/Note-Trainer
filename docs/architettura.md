@@ -72,4 +72,5 @@ ristretto.
 iframe e richiedono HTTP. `tests/run.py` avvia un server e un browser, e termina con codice 1 se
 qualcosa fallisce. Quasi tutti i test della voce usano un motore finto. Uno, eseguito solo da
 `run.py`, fa ascoltare al motore vero la voce sintetica in `tests/audio` (creata con eSpeak NG).
-Per una voce reale usa `experiments/vosk`.
+Per una voce reale usa `experiments/vosk`, disponibile solo in locale perché esclusa dal
+repository.
