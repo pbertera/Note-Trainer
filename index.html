@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Note Trainer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2335597a'/%3E%3Cpath d='M4 12h24M4 20h24' stroke='%23fff' stroke-width='1.5'/%3E%3Cellipse cx='16' cy='16' rx='6' ry='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Note Trainer</h1>
+  <nav>
+    <button type="button" id="tab-practice" aria-pressed="true">Esercizio</button>
+    <button type="button" id="tab-stats" aria-pressed="false">Statistiche</button>
+  </nav>
+</header>
+<p id="storage-warning" hidden>Il browser non permette di salvare i dati: le statistiche andranno perse alla chiusura.</p>
+
+<main id="practice">
+  <div class="play">
+    <div class="session"><span id="session"></span><progress id="progress" aria-label="Avanzamento della sessione"></progress></div>
+    <div id="ready">
+      <h2>Pronto?</h2>
+      <p>Leggi la nota sul pentagramma e indica il suo nome.</p>
+      <button type="button" id="start">Inizia</button>
+    </div>
+    <div id="question" hidden>
+    <div id="staff" role="img"></div>
+    <div id="countdown" aria-hidden="true"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <div id="pad"></div>
+    <div class="under">
+      <button type="button" id="pause">Pausa</button>
+      <button type="button" id="restart">Ricomincia</button>
+    </div>
+    </div>
+    <div id="paused" hidden>
+      <h2>In pausa</h2>
+      <button type="button" id="resume">Riprendi</button>
+      <button type="button" id="restart-paused">Ricomincia</button>
+    </div>
+    <div id="done" hidden>
+      <h2 id="done-title"></h2>
+      <p id="done-detail"></p>
+      <div id="done-review"></div>
+      <button type="button" id="again">Nuova sessione</button>
+      <button type="button" id="see-stats">Vedi le statistiche</button>
+    </div>
+  </div>
+
+  <form id="settings">
+    <div class="voice-box">
+      <button type="button" id="voice" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span id="voice-label"></span>
+      </button>
+      <p id="voice-status" role="status"></p>
+      <p id="voice-privacy" class="hint" hidden>L’audio viene elaborato su questo dispositivo e non viene inviato a nessuno.</p>
+    </div>
+    <fieldset><legend>Chiave</legend><div class="seg">
+      <label><input type="radio" name="clef" value="treble"><span>Sol</span></label>
+      <label><input type="radio" name="clef" value="bass"><span>Fa</span></label>
+      <label><input type="radio" name="clef" value="both"><span>Entrambe</span></label>
+    </div></fieldset>
+    <fieldset><legend>Note</legend><div class="seg">
+      <label><input type="radio" name="range" value="staff"><span>Nel rigo</span></label>
+      <label><input type="radio" name="range" value="both"><span>Rigo e tagli</span></label>
+      <label><input type="radio" name="range" value="ledger"><span>Solo tagli</span></label>
+    </div></fieldset>
+    <fieldset id="ledgers-field"><legend>Tagli addizionali, massimo</legend><div class="seg">
+      <label><input type="radio" name="ledgers" value="1"><span>1</span></label>
+      <label><input type="radio" name="ledgers" value="2"><span>2</span></label>
+      <label><input type="radio" name="ledgers" value="3"><span>3</span></label>
+      <label><input type="radio" name="ledgers" value="4"><span>4</span></label>
+    </div></fieldset>
+    <fieldset><legend>Note giuste per sessione</legend><div class="seg">
+      <label><input type="radio" name="limit" value="10"><span>10</span></label>
+      <label><input type="radio" name="limit" value="20"><span>20</span></label>
+      <label><input type="radio" name="limit" value="50"><span>50</span></label>
+      <label><input type="radio" name="limit" value="0"><span>Senza limite</span></label>
+    </div></fieldset>
+    <div>
+      <label for="timer">Secondi per nota</label>
+      <input type="text" inputmode="decimal" id="timer" name="timer" autocomplete="off" placeholder="Senza timer" aria-describedby="timer-hint timer-error">
+      <p id="timer-hint" class="hint">Per esempio 2,5. A tempo scaduto la nota conta come errore.</p>
+      <p id="timer-error" role="alert"></p>
+    </div>
+    <label class="check"><input type="checkbox" name="adaptive"><span>Proponi più spesso le note difficili</span></label>
+  </form>
+</main>
+
+<main id="stats" hidden><div id="stats-body"></div></main>
+<div id="tip" aria-hidden="true" hidden></div>
+
+<script src="js/glyphs.js"></script>
+<script src="js/core.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/text.js"></script>
+<script src="js/staff.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
