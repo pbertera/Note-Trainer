@@ -442,7 +442,8 @@ if (location.protocol !== 'file:') {
     fake.emit('partialresult', { partial: 'la' });
     eq($('voice-live').textContent, 'Sta sentendo: «la»');
     fake.emit('result', { text: '' });
-    eq($('voice-heard').firstChild.textContent, '«» → scartata dal motore (aveva ipotizzato «la»)');
+    eq($('voice-heard').firstChild.textContent, '«» → scartata dal motore (aveva ipotizzato «la» solo una volta)');
+    eq(now().n, 0, 'un’ipotesi vista una volta sola non vale');
     fake.emit('result', { text: '[unk]' });
     eq($('voice-heard').firstChild.textContent, '«[unk]» → non è una nota'); eq($('voice-live').textContent, '');
     fake.emit('result', { text: voice.WORDS[other] });
@@ -450,6 +451,22 @@ if (location.protocol !== 'file:') {
     await wait(2600);
     for (let i = 0; i < voice.STABLE; i++) fake.emit('partialresult', { partial: voice.WORDS[now().note.step] });
     ok($('voice-heard').firstChild.textContent.endsWith(`(provvisoria) → ${NT.NAMES[now().note.step]} ✓`), $('voice-heard').firstChild.textContent);
+    $('voice').click();
+  });
+  test('UI: frase scartata dal motore: vale l’ultima ipotesi ripetuta', async () => {
+    await fresh();
+    doc.querySelector('input[name=debugVoice]').click();
+    const fake = fakeVoice(); $('voice').click(); await listening();
+    const word = voice.WORDS[now().note.step];
+    for (let i = 0; i < voice.GUESS_MIN; i++) { fake.emit('partialresult', { partial: word }); fake.emit('partialresult', { partial: '' }); }
+    eq(now().phase, 'ask', 'troppo poche ripetizioni per accettarla come provvisoria');
+    fake.emit('result', { text: '' });
+    eq([now().phase, now().ok], ['right', 1]);
+    ok($('voice-heard').firstChild.textContent.startsWith(`«${word}» (ipotesi di una frase scartata dal motore) → `), $('voice-heard').firstChild.textContent);
+    await until(() => now().phase === 'ask', 'nuova nota');
+    const other = voice.WORDS[(now().note.step + 1) % 7];
+    fake.emit('partialresult', { partial: other }); fake.emit('partialresult', { partial: other }); fake.emit('result', { text: '' });
+    eq([now().phase, now().ok, now().n], ['wrong', 1, 2], 'anche un’ipotesi sbagliata conta');
     $('voice').click();
   });
   test('UI: voce annullata durante il caricamento', async () => {

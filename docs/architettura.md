@@ -50,6 +50,9 @@ Il motore invia ogni frase più volte, prima provvisoria e poi definitiva. Il pa
   un terzo di secondo). Il motore ipotizza spesso «la» per un attimo prima di «do», cosa che
   altrimenti trasformerebbe errori in risposte giuste;
 - conta un errore solo sul testo definitivo;
+- se il motore chiude la frase vuota dopo aver ipotizzato una nota (cioè la scarta), usa
+  l'ultima ipotesi come testo definitivo, purché sia comparsa almeno 2 volte. Succede spesso con
+  note dette in fretta; un'ipotesi vista una volta sola può essere rumore e viene ignorata;
 - segna le parole già usate, così non valgono per la nota successiva.
 
 La prima regola favorisce leggermente l'utente: è voluto.

@@ -192,7 +192,7 @@
       else if (h.result.step === null) outcome = d.notNote;
       else outcome = h.result.step === state.note.step ? d.right(noteName(h.result.step))
         : d.wrong(noteName(h.result.step), noteName(state.note.step));
-      state.heard.unshift(`«${h.text}»${h.final ? '' : d.partial} → ${outcome}`);
+      state.heard.unshift(`«${h.text}»${!h.final ? d.partial : h.dropped && h.text ? d.fromGuess : ''} → ${outcome}`);
       state.heard.length = Math.min(state.heard.length, 8);
       renderHeard();
     },

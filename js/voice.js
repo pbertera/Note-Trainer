@@ -7,6 +7,9 @@
   // Prima di «do» il motore ipotizza spesso «la» per 1-2 blocchi audio (da circa 85 ms); le
   // ipotesi vere durano di norma 6 blocchi o più. Si aspetta che un'ipotesi resti uguale per 4.
   const STABLE = 4;
+  // A volte il motore ipotizza una nota per pochi blocchi e poi chiude la frase vuota (la scarta).
+  // In quel caso vale l'ultima ipotesi, se è comparsa almeno 2 volte: una sola può essere rumore.
+  const GUESS_MIN = 2;
   const LIBRARY = 'vendor/vosk/vosk.js', MODEL = 'vendor/vosk/model-it.tar.gz';
 
   const tokenize = (text) =>
@@ -60,7 +63,7 @@
   }
 
   /* options: getContext() -> { expected, accepting }, onResult({ step }),
-     onHeard({ text, final, result, accepting, guess }) facoltativo, per la diagnostica, onState('off' | 'loading' | 'listening', errore|null) */
+     onHeard({ text, final, result, accepting, guess, dropped }) facoltativo, per la diagnostica, onState('off' | 'loading' | 'listening', errore|null) */
   function createVoice(options) {
     let state = 'off', session = null;
     const set = (s, error = null) => { state = s; options.onState(s, error); };
@@ -103,16 +106,19 @@
         if (s.ctx.state !== 'running') throw new Error(`audio ${s.ctx.state}`);
         s.recognizer = new model.KaldiRecognizer(s.ctx.sampleRate, GRAMMAR);
         const parser = createParser();
-        let id = 0, guess = ''; // guess: ultima ipotesi non vuota della frase in corso
+        let id = 0, guess = '', seen = 0; // ultima ipotesi non vuota della frase e quante volte è comparsa
         const handle = (text, final) => {
           if (session !== s) return;
+          const dropped = final && !text && !!guess;
+          if (dropped && seen >= GUESS_MIN) text = guess;
           const c = options.getContext();
           const r = parser.parse({ id, text, final }, c.expected, c.accepting);
           if (final) id++;
           // Una frase definitiva vuota dopo un'ipotesi significa che il motore l'ha scartata.
-          if (options.onHeard && (text || (final && guess))) options.onHeard({ text, final, result: r, accepting: c.accepting, guess });
-          if (text) guess = text;
-          if (final) guess = '';
+          if (options.onHeard && (text || dropped)) options.onHeard({ text, final, result: r, accepting: c.accepting, guess, dropped });
+          // Le ipotesi vuote fra una e l'altra non interrompono il conteggio.
+          if (!final && text) { seen = text === guess ? seen + 1 : 1; guess = text; }
+          if (final) { guess = ''; seen = 0; }
           if (r) options.onResult(r);
         };
         s.recognizer.on('partialresult', (m) => handle(m.result.partial, false));
@@ -133,5 +139,5 @@
     return { get state() { return state; }, start, stop };
   }
 
-  NT.voice = { WORDS, STABLE, tokenize, createParser, createVoice };
+  NT.voice = { WORDS, STABLE, GUESS_MIN, tokenize, createParser, createVoice };
 })(globalThis);
